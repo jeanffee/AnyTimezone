@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+.swiftpm/
+build/
+xcuserdata/
+.env
+.env.*
+*.p12
+*.p8
+*.mobileprovision
+__pycache__/

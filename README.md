@@ -1,0 +1,71 @@
+# AnyTimezone
+
+在 Mac 菜单栏同时查看多个地区的日期和时间。每个时钟按当地时间换日，即使两地已经跨年，也能一眼看清各自的日期。
+
+A native macOS menu bar clock that shows each region’s date and time side by side. Works offline, supports daylight saving time, and runs on Apple silicon and Intel Macs.
+
+[下载 macOS 版](https://github.com/jeanffee/AnyTimezone/releases/latest) · [显示设置](#显示设置) · [从源码构建](#从源码构建) · [MIT 许可](LICENSE)
+
+<img src="Screenshots/MenuBar.png" alt="菜单栏显示美西 12 月 19 日 21:46 和北京 12 月 20 日 13:46" width="482">
+
+## 安装
+
+1. 从 [Releases](https://github.com/jeanffee/AnyTimezone/releases) 下载通用版 DMG。需要 macOS 13 或更高版本。
+2. 打开 DMG，把 AnyTimezone 拖到右侧的「应用程序」文件夹。拷贝完成后推出磁盘映像。
+3. 从「应用程序」打开 AnyTimezone。在屏幕右上角查看时钟。应用不显示 Dock 图标，再次打开应用可进入设置。
+
+目前提供的测试版使用本地临时签名，未经 Apple 公证。如果系统提示无法验证开发者，请先确认文件来源和完整性，再参考 [Apple 的说明](https://support.apple.com/zh-cn/102445)。如果系统报告文件已损坏或包含恶意软件，请停止安装。
+
+同一版本的 Release 提供 SHA-256 校验文件。把它和 DMG 放在同一目录，在该目录执行以下命令。
+
+```sh
+shasum -a 256 -c AnyTimezone-1.0.1-universal.dmg.sha256
+```
+
+## 查看世界时钟
+
+首次启动显示美国西海岸和北京。美西采用 `America/Los_Angeles`，随夏令时自动调整。北京使用 `Asia/Shanghai`。需要随 Mac 的系统时区变化时，可在「添加地区」里选择「本地」。
+
+<img src="Screenshots/WorldClocks.png" alt="世界时钟面板中的日期、时间、时差和跨日提示" width="344">
+
+- **悬停**展开全部时钟，移开后自动收起。单击可以让面板保持展开，点击其他位置关闭。
+- **单击地区**复制当地日期、时间和 UTC 偏移量。面板的相对时差和「明天」「昨天」以这台 Mac 的系统时区为基准。
+- **编辑时钟**支持按中英文城市名、国家和时区名搜索。拖动调整顺序，左下角设置常驻数量。空间不足时，点开面板仍可查看全部地区。
+- **右键菜单栏时钟**可进入显示设置或退出。登录启动默认关闭。
+
+<img src="Screenshots/Regions.png" alt="地区管理与菜单栏预览" width="748">
+
+## 显示设置
+
+| 需求 | 设置方法 |
+| --- | --- |
+| 两地经常跨天 | 选「日期在前」和 24 小时制，可同时显示星期 |
+| 菜单栏空间有限 | 选「上下两行」，日期在上，时间在下。还可以点铅笔单独隐藏某个地区的日期 |
+| 同一国家多个地区 | 用「名称」或「时区缩写」区分，也可分别命名为「美西」「美东」 |
+| 显示完整年月日 | 日期格式选「自定义」，输入 `yyyy年M月d日` 或 `yyyy.MM.dd` |
+| 只看时间 | 选「隐藏日期」并取消勾选「显示星期」 |
+
+自定义日期支持 `yyyy`、`yy`、`MMM`、`MM`、`M`、`dd`、`d`、`EEE`、`EEEE` 和常用分隔符，最长 22 个字符。格式无效时暂用 `MM/dd`。12 小时制包含 AM/PM。
+
+<img src="Screenshots/Appearance.png" alt="排列、标识、分隔符、日期、秒数和字号设置" width="748">
+
+## 从源码构建
+
+使用带 Swift 5.9 或更新版本的 Xcode 工具链。应用没有第三方运行时依赖。可直接用 Xcode 打开 `Package.swift`，也可以在项目根目录运行以下命令。
+
+```sh
+swift test -c release
+./Scripts/build.sh
+open build/AnyTimezone.app
+```
+
+界面测试需要已登录图形桌面的 Mac，会短暂创建临时菜单栏时钟。测试使用独立的偏好设置。
+
+- `./Scripts/build.sh --universal` 分别编译并合并 arm64 和 x86_64 两种架构。
+- `./Scripts/package.sh` 生成通用版应用、DMG 和校验文件。打包需要 Python 3.11 或更新版本，脚本会在 `.build/dmg-tools` 中安装 [dmgbuild](https://pypi.org/project/dmgbuild/)。输出位于 `build/`。
+
+## 数据与许可
+
+应用离线工作。地区目录和夏令时规则来自 macOS 提供的 [IANA 时区数据](https://data.iana.org/time-zones/tz-link.html)。设置保存在本机的 `app.anytimezone.menubar` 偏好域。
+
+AnyTimezone 采用 [MIT 许可证](LICENSE)。菜单栏世界时钟的交互参考了 Jason Huber 的 [Vremena](https://github.com/jasonhuber/vremena)。原作者的版权及完整 MIT 许可见 [ThirdPartyNotices.txt](Resources/ThirdPartyNotices.txt)。构建脚本将两份声明一并放入应用的 `Contents/Resources` 目录。
