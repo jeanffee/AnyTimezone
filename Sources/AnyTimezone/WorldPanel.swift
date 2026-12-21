@@ -2,16 +2,23 @@ import SwiftUI
 import WorldClockCore
 
 enum SettingsPage: Int {
-    case cities, appearance
+    case cities, appearance, calendar
 }
 
 struct WorldPanel: View {
     @ObservedObject var store: ClockStore
+    var maxHeight: CGFloat = 760
     let edit: (SettingsPage) -> Void
     @State private var copied: String?
     @State private var hovering: String?
 
     private let rowHeight: CGFloat = 62
+
+    private var clocksHeight: CGFloat {
+        let calendarHeight = store.calendarOptions.enabled ? MonthView.height + 1 : 0
+        let available = maxHeight - 98 - calendarHeight
+        return min(CGFloat(min(7, store.preferences.clocks.count)) * rowHeight, max(rowHeight, available))
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -44,13 +51,23 @@ struct WorldPanel: View {
                 }
                 .padding(.horizontal, 6)
             }
-            .frame(height: CGFloat(min(7, store.preferences.clocks.count)) * rowHeight)
+            .frame(height: clocksHeight)
             .padding(.vertical, 4)
+            if store.calendarOptions.enabled, let place = store.catalog[store.calendarClock.id] {
+                Divider()
+                MonthView(today: CivilDay(at: store.now, in: place.zone),
+                          region: store.calendarClock.title(for: place), options: store.calendarOptions)
+                    .equatable()
+            }
             Divider()
-            HStack(spacing: 14) {
+            HStack(spacing: 10) {
                 Button { edit(.cities) } label: {
                     Label("编辑时钟", systemImage: "slider.horizontal.3")
                         .contentShape(Rectangle())
+                }
+                Spacer()
+                Button { edit(.calendar) } label: {
+                    Label("日历设置", systemImage: "calendar").contentShape(Rectangle())
                 }
                 Spacer()
                 Button { edit(.appearance) } label: {

@@ -16,13 +16,17 @@ struct SettingsView: View {
                     Picker("设置", selection: $page) {
                         Text("添加地区").tag(SettingsPage.cities)
                         Text("显示设置").tag(SettingsPage.appearance)
+                        Text("日历").tag(SettingsPage.calendar)
                     }
                     .pickerStyle(.segmented).labelsHidden()
                     .padding(14)
-                    if page == .cities {
+                    switch page {
+                    case .cities:
                         PlacePicker(store: store)
-                    } else {
+                    case .appearance:
                         DisplaySettings(store: store)
+                    case .calendar:
+                        CalendarSettings(store: store)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

@@ -4,7 +4,16 @@ import WorldClockCore
 
 final class ClockStore: ObservableObject {
     private static let key = "clocks.v1"
+    private static let calendarKey = "calendar.v1"
     private let defaults: UserDefaults
+    // Keep new calendar options separate so existing clock lists decode unchanged.
+    @Published var calendarOptions: CalendarOptions {
+        didSet {
+            if let data = try? JSONEncoder().encode(calendarOptions) {
+                defaults.set(data, forKey: Self.calendarKey)
+            }
+        }
+    }
     @Published var preferences: Preferences {
         didSet {
             if let data = try? JSONEncoder().encode(preferences) {
@@ -21,6 +30,8 @@ final class ClockStore: ObservableObject {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        calendarOptions = defaults.data(forKey: Self.calendarKey)
+            .flatMap { try? JSONDecoder().decode(CalendarOptions.self, from: $0) } ?? CalendarOptions()
         let places = Gazetteer()
         var prefs = defaults.data(forKey: Self.key)
             .flatMap { try? JSONDecoder().decode(Preferences.self, from: $0) } ?? Preferences()
@@ -61,6 +72,14 @@ final class ClockStore: ObservableObject {
     }
 
     var local: TimeZone { catalog["local"]?.zone ?? .current }
+
+    var calendarClock: Clock {
+        if let id = calendarOptions.placeID {
+            if let clock = preferences.clocks.first(where: { $0.id == id }) { return clock }
+            if id == "local" { return Clock("local") }
+        }
+        return preferences.clocks.first ?? Clock("local")
+    }
 
     var barReadings: [Reading] {
         preferences.clocks.prefix(preferences.visibleCount).compactMap { clock in

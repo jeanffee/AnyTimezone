@@ -131,7 +131,8 @@ final class StatusController: NSObject, NSPopoverDelegate {
 
     private func openPanel() {
         guard let button = item.button else { return }
-        let root = WorldPanel(store: store) { [weak self] in self?.showSettings($0) }
+        let maxHeight = (button.window?.screen?.visibleFrame.height ?? 800) - 36
+        let root = WorldPanel(store: store, maxHeight: maxHeight) { [weak self] in self?.showSettings($0) }
         let controller = NSHostingController(rootView: root)
         panel.contentViewController = controller
         panel.contentSize = controller.view.fittingSize
@@ -144,6 +145,7 @@ final class StatusController: NSObject, NSPopoverDelegate {
         let menu = NSMenu()
         menu.addItem(withTitle: "编辑时钟…", action: #selector(editClocks), keyEquivalent: "").target = self
         menu.addItem(withTitle: "显示设置…", action: #selector(editDisplay), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: "日历设置…", action: #selector(editCalendar), keyEquivalent: "").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "退出 AnyTimezone", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         contextMenuOpen = true
@@ -152,6 +154,7 @@ final class StatusController: NSObject, NSPopoverDelegate {
     }
 
     @objc func editDisplay() { showSettings(.appearance) }
+    @objc private func editCalendar() { showSettings(.calendar) }
     @objc private func editClocks() { showSettings(.cities) }
 
     func showSettings(_ page: SettingsPage) {
